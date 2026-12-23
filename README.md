@@ -1,82 +1,105 @@
+# miniPLE Challenge, Track A: depth vs width under a fixed parameter budget
 
+Project for the course *Foundations of Data Science* (Sapienza University of Rome, A.Y. 2026/27).
+Team Fantastic Four: Annika Unmußig, Francesco Anatriello, Valentina Foschi, Ivan Dalla Ragione.
 
-<h1 align="center">FDS Challenge 2026 — Pokémon Battle Prediction</h1>
+This repository contains the code, scripts and results of our submission to the
+[miniPLE Challenge](https://github.com/spindro/miniple-challenge), Track A (lowest validation loss for the same
+token budget). It does **not** contain a copy of the challenge code: every script starts from the official
+repository at commit `9d61d15` and applies small, documented patches on top of it.
 
-<p align="center">
-  <a href="https://www.kaggle.com/competitions/fds-pokemon-battles-prediction-2026"><img src="https://img.shields.io/badge/Kaggle-Competition-20BEFF?logo=kaggle&logoColor=white" alt="Kaggle competition"></a>
-</p>
+## Question
 
-<p align="center"><b>Team Fantastic Four </b> : Annika Unmußig, Francesco Anatriello, Valentina Foschi, Ivan Dalla Ragione— solution for the Kaggle competition <a href="https://www.kaggle.com/competitions/fds-pokemon-battles-prediction-2026"><i>FDS Pokémon Battles Prediction 2026</i></a>, Fundamentals of Data Science course.</p>
+The official 3B baseline spends about 38.5M of its 146.5M parameters on Per-Layer Embedding (PLE) tables
+(`ple_dim 64`). We asked whether those parameters are better spent on more Transformer computation, and if so
+whether it is better to add **depth** (more layers) or **width** (a wider MLP), keeping the parameter count,
+data, token budget (2,999,910,400 tokens), optimizer and schedule identical to the baseline.
 
----
+| Model | Layers | d_ff | ple_dim | Parameters | Hidden (Muon) params |
+|---|---:|---:|---:|---:|---:|
+| Baseline (official) | 18 | 3072 | 64 | 146,496,016 | 87.7M |
+| **R-like** (depth) | 25 | 3072 | 8 | 146,746,000 | 119.2M |
+| **W-like** (width) | 18 | 4590 | 8 | 146,504,224 | 120.8M |
 
-## 📋 Table of contents
+R-like and W-like have almost the same parameter count and almost the same compute per token
+(about 1.29x and 1.30x the baseline), so the comparison between them isolates depth against width.
 
-- [The challenge](#-the-challenge)
-- [The dataset](#-the-dataset)
-- [Our submissions](#-our-submissions)
-- [Feature engineering, in short](#-feature-engineering-in-short)
-- [Repository structure](#-repository-structure)
-- [Reproducing the submissions](#-reproducing-the-submissions)
+## Results (single seed 1337, RTX 3090)
 
-## 🎮 The challenge
+| Model | Validation CE | ΔCE vs baseline | HellaSwag | PIQA | ARC-Easy | ARC-Challenge | Train time | Cost |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Baseline | 3.0082 | 0 | 0.3260 | 0.6485 | 0.5463 | 0.2637 | 10.6 h* | |
+| **R-like** | **2.9652** | **−0.0430** | 0.3430 | 0.6431 | 0.5408 | 0.2637 | 17.5 h | ~9.3 $ |
+| W-like | 2.9798 | −0.0284 | 0.3379 | 0.6518 | 0.5345 | 0.2517 | 16.9 h | ~8.9 $ |
 
-Each example is a Pokémon battle in **Gen 2 OU** format between two players, P1 and P2. The task is binary classification: predict `player_won` (1 if P1 wins), observing only the **first 30 turns** of the battle — which in reality lasts 30–80 turns, so the outcome can still flip after the observed window.
+\* Baseline numbers are the official ones published in `baselines/3b` of the challenge repository
+(re-evaluated on our 3090, same CE 3.0082). Benchmarks use the official metrics (acc_norm for HellaSwag and
+ARC-Challenge, acc for PIQA and ARC-Easy).
 
-Key rules of the competition:
+- Both variants beat the baseline. R-like meets the success criterion we fixed before the run (CE ≤ 3.00324).
+- The gap to the baseline grows during training and is largest at the end of the cooldown.
+- At comparable compute, depth gives about 1.5 times the gain of width (R-like better than W-like by 0.0146 nats).
+- On the benchmarks only the HellaSwag gain of R-like (+1.7 points) is larger than the sampling noise.
+- Limitations. One seed per model. The variants use about 30% more FLOPs per token than the baseline, so the
+  comparison with the baseline is iso-parameter and iso-token but not iso-compute. Both runs used gradient
+  checkpointing, which was necessary to fit in 24 GB.
 
-| | |
-|---|---|
-| 🎯 **Metric** | Accuracy on Kaggle's private leaderboard |
-| 🚫 **Constraints** | Classic ML only (no neural networks), no external datasets, no data beyond `train.jsonl` / `test.jsonl` / `type_chart_gen2.csv` |
-| 🔍 **Validation** | No access to test labels — all validation is cross-validation on the training set |
-| 📤 **Submissions** | One prediction per `battle_id`, max 3 per day, deadline **05/11/2026** |
+### Additional runs (in progress)
 
-## 📊 The dataset
+Following the feedback received at the presentation, we are running two models **without PLE**
+(`ple_dim 0`): one with 18 layers (baseline depth, 106.5M parameters) and one with 25 layers (R-like depth,
+139.8M parameters). Results will be added to `results/` when available.
 
-| File | Content |
-|---|---|
-| `train.jsonl` | 10,000 battles, balanced 50/50 on `player_won` |
-| `test.jsonl` | 5,000 battles, same structure, no label |
-| `type_chart_gen2.csv` | Gen 2 type-effectiveness chart, provided by the competition |
-
-
-## 🏆 Our submissions
-
-Our three final submissions are three variants of the same feature-engineering pipeline, chosen to be strong but architecturally different — so that a hidden issue in one of them wouldn't compromise all three on the private test set.
-
-| Notebook | Approach | Model | CV (5-fold) | Public LB | Private LB |
-|---|---|---|---:|---:|---:|
-|submission_6_-_trio___cat_with_new_columns___log.ipynb| Full ensemble | (2 × XGBoost/LightGBM/HistGB + 2 × CatBoost + logistic regression) / 5 | acc 0.7003, AUC 0.7749 | 0.70333 | 0.68542 |
-| submission_7_-_cat_boost_only___tuned.ipynb | Single model, different architecture from the ensemble | CatBoost (5 seeds, tuned hyperparameters) | acc 0.6968, AUC 0.7730 | 0.70400 | 0.68657 |
-| submission_8_-_terna___logistic__tuned | Safety net, no CatBoost | (3 × XGBoost/LightGBM/HistGB + logistic regression) / 4 | acc 0.6984, AUC 0.7728 | 0.69866 | **0.68771** |
-
-
-## 🧩 Feature engineering, in short
-
-| Block | What it captures |
-|---|---|
-| Baseline | team stats, HP & status over time, KOs, team-HP trend, revealed P2 profile, predicted threat, P1 team frequency |
-| Material & matchup | Pokémon alive at turn 30, status/species-weighted HP, the two active Pokémon (speed, type edge, boosts), Spikes, recent HP momentum, Leftovers |
-| Volatile state | substitute, Leech Seed, Perish Song, confusion, trapping, frozen Pokémon, Reflect/Light Screen |
-| Sustain | walls with Leftovers still alive, Pokémon that used Rest/recovery moves |
-| Pairwise duels | Gen 2 damage formula — who KOs whom first in every alive-vs-alive matchup |
-| Setup dynamics | how stat boosts rose and fell: setup moves, HP paid for setting up, boosts lost on switch |
-| Strength ratings | logistic-regression ratings for team strength, species strength, and a "battle token" bag-of-signals rating |
-
-## 🗂️ Repository structure
+## Repository structure
 
 ```
-.
-├── README.md
-├── assets/                                                   # put your own image here, e.g. assets/pk.jpg
-├── submission_6_-_trio___cat_with_new_columns___log.ipynb    # full ensemble (public 0.70333 / private 0.68542)
-├── submission_7_-_cat_boost_only___tuned.ipynb                # CatBoost only, tuned (public 0.70400 / private 0.68657)
-└── submission_8_-_terna___logistic__tuned.ipynb               # trio + logistic, no CatBoost (public 0.69866 / private 0.68771)
+kaggle_challenge/  first part of the exam: the Kaggle challenge (Pokémon battle prediction), notebooks and report
+patches/         patches applied to the official repository
+  patch_shape.py   adds model-shape flags to train.py (layers, d_ff, ple_dim, attention pattern)
+  patch_nople.py   makes --ple-dim 0 remove the PLE branch entirely (model.py unchanged for ple_dim > 0)
+runpod/          scripts used on the rented RTX 3090 (RunPod)
+  coda_R_W.sh      queue for the two main runs: R-like, then W-like, with memory probe and benchmarks
+  coda_noPLE.sh, coda_noPLE25.sh, coda_R_seed.sh   queues for the no-PLE runs and the extra-seed rerun
+  train_shape.sh   official scripts/train.sh with the shape arguments appended
+  prova_bench.py   short synthetic benchmark of memory and throughput
+  stato.sh         progress check during a run
+notebooks/       self-contained RunPod notebooks for the no-PLE runs
+integrity_4060/  integrity test on a local RTX 4060 before renting the 3090 (environment, patches,
+                 memory and speed of the three configurations, evaluation of the official checkpoint)
+analysis/        analizza_run.py (compares a run with the official baseline) and slide_charts.py
+  charts/          figures used in the report and slides, riepilogo.json with all numbers
+results/
+  R-like/, W-like/ final evaluation, validation curve, per-step metrics, benchmark and training logs
+  environment/     pip freeze, GPU info, data SHA256, code diffs, queue log of the 3090 runs
+  bench_4060/      memory and throughput measurements from the integrity test
+docs/            architecture description and detailed analyses (in Italian)
 ```
 
-## ▶️ Reproducing the submissions
+Checkpoints (about 1.3 GB each) are not included. Their SHA256 is in `results/*/final_l3_mix.sha256`.
 
-Each notebook is self-contained and deterministic (fixed seeds): run top to bottom on Kaggle, with the competition dataset attached, it produces the same `submission.csv`. Approximate runtime on Kaggle CPU: 10 minutes (trio + logistic), 20 minutes (CatBoost only), 25–30 minutes (full ensemble).
+## How to reproduce
 
-**Requirements:** `numpy`, `pandas`, `scikit-learn`, `xgboost`, `lightgbm`, and (for two of the three notebooks) `catboost`.
+1. Clone the official repository at commit `9d61d15` and install it with `scripts/install.sh`.
+2. Prepare the official data (`scripts/download_data.py` or `prepare_data.py`) and check it against
+   `baselines/3b/data.sha256`.
+3. Copy `patches/` and `runpod/` into the repository root and run `bash runpod/coda_R_W.sh fase1`
+   (R-like) and `bash runpod/coda_R_W.sh fase2` (W-like). Each run takes about 17-18 hours on an RTX 3090.
+4. Analyse a finished run with
+   `python analysis/analizza_run.py --runs runs --run W-like --confronta R-like`.
+
+Script comments and log messages are in Italian.
+
+## Kaggle challenge
+
+The material of the first part of the exam (FDS Pokémon Battles Prediction 2026) is in
+[`kaggle_challenge/`](kaggle_challenge/).
+
+## Report and slides
+
+- Report: [link]
+- Slides: [link]
+
+## Acknowledgements
+
+The miniPLE Challenge code, data pipeline, baseline and evaluation are by the course staff
+([spindro/miniple-challenge](https://github.com/spindro/miniple-challenge)).

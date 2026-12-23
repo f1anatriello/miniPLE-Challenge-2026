@@ -1,0 +1,17 @@
+{
+ "config": "wlike",
+ "micro_batch": 20,
+ "grad_checkpointing": false,
+ "compile_mode": "max-autotune-no-cudagraphs",
+ "params": 146504224,
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "torch": "2.8.0+cu128",
+ "first_step_s_incl_compile": 199.65204950491898,
+ "first_loss": 10.527881622314453,
+ "status": "ok",
+ "step_s": 0.7060862147016451,
+ "tokens_per_s": 58009.913162385616,
+ "last_loss": 10.517426490783691,
+ "peak_allocated_gib": 22.67998170852661,
+ "peak_reserved_gib": 23.22265625
+}

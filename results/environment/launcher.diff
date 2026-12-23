@@ -1,0 +1,4 @@
+71c71
+<   "$@" 2>&1 | tee -a "$out_dir/train.log"
+---
+>   ${SHAPE_ARGS:-} "$@" 2>&1 | tee -a "$out_dir/train.log"

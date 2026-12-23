@@ -1,0 +1,7 @@
+decay_l2.bin: OK
+decay_l3_qa.bin: OK
+decay_l3_style.bin: OK
+stage1_l2.bin: OK
+tokenizer.json: OK
+val_l2.bin: OK
+Prepared data and frozen validation/tokenizer verified: /workspace/miniple-challenge/data/ultrafineweb_3b

@@ -1,0 +1,22 @@
+2026-12-07T19:28:11+00:00 === avvio fase1 (GPU: NVIDIA GeForce RTX 3090, 595.112.07) ===
+2026-12-07T19:28:43+00:00 dati: SHA256 OK
+2026-12-07T19:30:15+00:00 baseline rivalutato: 3.0082439556717873
+2026-12-07T19:36:42+00:00 memoria R-like con checkpointing: ok, riservata 4.07 GiB, 0.915 s per micro-batch
+2026-12-07T19:36:42+00:00 R-like: avvio (tentativo 1) --n-layers 25 --ple-dim 8 --d-ff 3072 --attention-pattern GGLLLGLLLGLLLGLLLGLLLGLLG --grad-checkpointing 
+2026-12-08T13:11:44+00:00 R-like: uscita con codice 0
+2026-12-08T13:11:44+00:00 R-like finita
+2026-12-08T13:12:09+00:00 R-like: CE 2.9652236625552177
+2026-12-08T13:21:10+00:00 R-like: benchmark hellaswag 0.3430 | piqa 0.6431 | arc_easy 0.5408 | arc_challenge 0.2637
+2026-12-08T13:21:10+00:00 === FASE 1 COMPLETATA: guarda i risultati di R-like, poi lancia la fase 2. NON fermare il Pod. ===
+2026-12-08T13:38:59+00:00 === avvio fase2 (GPU: NVIDIA GeForce RTX 3090, 595.112.07) ===
+2026-12-08T13:39:16+00:00 dati: SHA256 OK
+2026-12-08T13:39:16+00:00 baseline rivalutato: 3.0082439556717873
+2026-12-08T13:43:07+00:00 memoria W-like senza checkpointing: ok, riservata 23.22 GiB
+2026-12-08T13:43:07+00:00 W-like: checkpointing = 1
+2026-12-08T13:43:07+00:00 W-like: avvio (tentativo 1) --n-layers 18 --ple-dim 8 --d-ff 4590 --attention-pattern GGLLLGLLLGLLLGLLLG --grad-checkpointing 
+2026-12-09T06:35:43+00:00 W-like: uscita con codice 0
+2026-12-09T06:35:43+00:00 W-like finita
+2026-12-09T06:36:06+00:00 W-like: CE 2.9798141345381737
+2026-12-09T06:36:06+00:00 R-like: benchmark hellaswag 0.3430 | piqa 0.6431 | arc_easy 0.5408 | arc_challenge 0.2637
+2026-12-09T06:41:01+00:00 W-like: benchmark hellaswag 0.3379 | piqa 0.6518 | arc_easy 0.5345 | arc_challenge 0.2517
+2026-12-09T06:41:01+00:00 === CODA COMPLETATA: scarica runs/risultati.tar.gz e i due final_l3_mix.pt, poi puoi terminare il Pod ===

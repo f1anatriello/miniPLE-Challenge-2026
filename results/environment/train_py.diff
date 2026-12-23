@@ -1,0 +1,28 @@
+diff --git a/train.py b/train.py
+index 05c24f6..6829fe7 100644
+--- a/train.py
++++ b/train.py
+@@ -216,6 +216,13 @@ def parse_args():
+     )
+     p.add_argument("--grad-checkpointing", action="store_true")
+     p.add_argument("--ce-chunk-size", type=int, default=2048)
++    p.add_argument("--n-layers", type=int, default=None)  # shape-flags
++    p.add_argument("--d-model", type=int, default=None)  # shape-flags
++    p.add_argument("--d-ff", type=int, default=None)  # shape-flags
++    p.add_argument("--n-heads", type=int, default=None)  # shape-flags
++    p.add_argument("--n-kv-heads", type=int, default=None)  # shape-flags
++    p.add_argument("--ple-dim", type=int, default=None)  # shape-flags
++    p.add_argument("--attention-pattern", type=str, default=None)  # shape-flags
+     p.add_argument("--device", default="auto", help="auto, cuda, mps, cpu, cuda:0, ...")
+     p.add_argument("--dtype", choices=["auto", "bf16", "fp16", "fp32"], default="auto")
+ 
+@@ -513,7 +520,8 @@ def main():
+         if cfg.vocab_size != vocab_size or cfg.max_seq_len != args.seq_len:
+             raise ValueError("Resume vocabulary/context mismatch; keep data and --seq-len unchanged")
+     else:
+-        cfg = MiniPLEConfig(vocab_size=vocab_size, max_seq_len=args.seq_len)
++        shape = {k: getattr(args, k) for k in ('n_layers', 'd_model', 'd_ff', 'n_heads', 'n_kv_heads', 'ple_dim', 'attention_pattern') if getattr(args, k) is not None}  # shape-flags
++        cfg = MiniPLEConfig(vocab_size=vocab_size, max_seq_len=args.seq_len, **shape)  # shape-flags
+     cfg.attn_backend = args.attn
+     cfg.loss_backend = args.loss_backend
+     cfg.gradient_checkpointing = args.grad_checkpointing

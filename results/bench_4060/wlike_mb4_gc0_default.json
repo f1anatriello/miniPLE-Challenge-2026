@@ -1,0 +1,17 @@
+{
+ "config": "wlike",
+ "micro_batch": 4,
+ "grad_checkpointing": false,
+ "compile_mode": "default",
+ "params": 146504224,
+ "gpu": "NVIDIA GeForce RTX 4060",
+ "torch": "2.8.0+cu128",
+ "first_step_s_incl_compile": 36.59309378199987,
+ "first_loss": 10.519088745117188,
+ "status": "ok",
+ "step_s": 0.4580350632999853,
+ "tokens_per_s": 17885.09364540665,
+ "last_loss": 10.491138458251953,
+ "peak_allocated_gib": 5.826294898986816,
+ "peak_reserved_gib": 6.615234375
+}

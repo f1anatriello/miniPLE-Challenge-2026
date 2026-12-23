@@ -1,0 +1,44 @@
+
+=== Misure grezze sulla NVIDIA GeForce RTX 4060
+config     mb  gc compile                     stato  picco GiB  s/step    tok/s  1a loss
+baseline    1  no default                     ok          2.53   0.199    10283   10.534
+baseline    2  no default                     ok          3.38   0.243    16856   10.530
+baseline    2  no max-autotune-no-cudagraphs  ok          3.38   0.246    16639   10.530
+baseline    4  no default                     ok          5.09   0.354    23166   10.527
+rlike       1  no default                     ok          2.79   0.240     8537   10.521
+rlike       1  si default                     ok          2.48   0.266     7688   10.521
+rlike       2  no default                     ok          3.95   0.294    13912   10.529
+rlike       2  no max-autotune-no-cudagraphs  ok          3.94   0.294    13912   10.529
+rlike       2  si default                     ok          2.48   0.344    11897   10.530
+rlike       4  no default                     ok          6.26   0.523    15673   10.529
+rlike       4  si default                     ok          2.48   0.541    15139   10.529
+wlike       1  no default                     ok          2.68   0.246     8323   10.519
+wlike       1  si default                     ok          2.65   0.269     7626   10.518
+wlike       2  no default                     ok          3.73   0.299    13705   10.509
+wlike       2  no max-autotune-no-cudagraphs  ok          3.73   0.301    13587   10.509
+wlike       2  si default                     ok          2.64   0.364    11263   10.509
+wlike       4  no default                     ok          5.83   0.458    17885   10.519
+wlike       4  si default                     ok          2.62   0.552    14845   10.519
+
+=== Stima della memoria a micro-batch 20 (retta per i due micro-batch piu grandi riusciti)
+Baseline: stima 18.78 GiB contro 19,25 reali sulla 3090 -> fattore di calibrazione 1.025
+  baseline  gc=no: grezza  18.78 GiB | calibrata  19.25 GiB -> ENTRA
+  rlike     gc=no: grezza  24.73 GiB | calibrata  25.36 GiB -> NON ENTRA
+  rlike     gc=si: grezza   2.54 GiB | calibrata   2.61 GiB -> ENTRA
+  wlike     gc=no: grezza  22.57 GiB | calibrata  23.14 GiB -> AL LIMITE
+  wlike     gc=si: grezza   2.47 GiB | calibrata   2.53 GiB -> ENTRA
+
+=== Velocita' relativa al baseline (stesso micro-batch, il piu' grande riuscito) e tempo indicativo sulla 3090
+  baseline  gc=no (mb 4): tempo x1.00 -> circa 10.6 h sulla 3090 (indicativo)
+  rlike     gc=no (mb 4): tempo x1.48 -> circa 15.6 h sulla 3090 (indicativo)
+  rlike     gc=si (mb 4): tempo x1.53 -> circa 16.2 h sulla 3090 (indicativo)
+  wlike     gc=no (mb 4): tempo x1.30 -> circa 13.7 h sulla 3090 (indicativo)
+  wlike     gc=si (mb 4): tempo x1.56 -> circa 16.5 h sulla 3090 (indicativo)
+
+=== Compilazione max-autotune (quella della run vera)
+  baseline : ok | primo step con compilazione 1.2 min
+  rlike    : ok | primo step con compilazione 1.2 min
+  wlike    : ok | primo step con compilazione 1.0 min
+
+=== Valutazione del checkpoint 3B ufficiale (atteso 3.0082439556717873 a batch 20)
+  eval_3b_bs20.json: 3.008191540837288  (differenza -0.000052)
