@@ -72,6 +72,7 @@ results/
   R-like/, W-like/ final evaluation, validation curve, per-step metrics, benchmark and training logs
   environment/     pip freeze, GPU info, data SHA256, code diffs, queue log of the 3090 runs
   bench_4060/      memory and throughput measurements from the integrity test
+slides/          slides of the presentation (miniPLE.pdf)
 docs/            architecture description and detailed analyses (in Italian)
 ```
 
@@ -97,7 +98,7 @@ The material of the first part of the exam (FDS Pokémon Battles Prediction 2026
 ## Report and slides
 
 - Report: [link]
-- Slides: [link]
+- Slides: [view](slides/miniPLE.pdf) or [download the PDF](../../raw/main/slides/miniPLE.pdf) (presentation of 18/12/2026)
 
 ## Acknowledgements
 
