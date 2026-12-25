@@ -1,5 +1,4 @@
-# miniPLE Challenge, Track A: depth vs width under a fixed parameter budget
-
+# miniPLE Challenge, Track A
 Project for the course *Foundations of Data Science* (Sapienza University of Rome, A.Y. 2026/27).
 Team Fantastic Four: Annika Unmußig, Francesco Anatriello, Valentina Foschi, Ivan Dalla Ragione.
 
